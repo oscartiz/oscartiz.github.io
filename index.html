@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oscar Tiznado — Physics and machine learning</title>
+<meta name="description" content="Oscar Tiznado’s selected work in particle physics, verifiable machine learning and research software. Explore a thesis, simulations, experiments and code.">
+<meta name="theme-color" content="#080a10">
+<meta property="og:title" content="Oscar Tiznado — Selected work">
+<meta property="og:description" content="From particle jets to verifiable machine learning. Six projects in Python and Rust.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oscartiz.github.io/">
+<meta property="og:image" content="https://oscartiz.github.io/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="graphics.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="defs"><defs>
+<symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .9a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.1c-3.17.69-3.84-1.34-3.84-1.34-.52-1.33-1.27-1.68-1.27-1.68-1.03-.71.08-.69.08-.69 1.15.08 1.75 1.18 1.75 1.18 1.01 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.72-1.52-2.53-.29-5.19-1.27-5.19-5.64 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.14 1.17a10.95 10.95 0 0 1 5.72 0c2.18-1.48 3.13-1.17 3.13-1.17.63 1.57.24 2.73.12 3.02A4.44 4.44 0 0 1 19.32 11.7c0 4.39-2.66 5.34-5.2 5.62.41.36.77 1.05.77 2.12v3.11c0 .31.21.66.79.55A11.4 11.4 0 0 0 12 .9Z"/></symbol><symbol id="linkedin" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" fill="currentColor" stroke="none"/><path fill="var(--bg)" stroke="none" d="M5.2 9.4h2.9v9.4H5.2zM6.65 5a1.69 1.69 0 1 1 0 3.38A1.69 1.69 0 0 1 6.65 5ZM10 9.4h2.8v1.28h.04c.4-.73 1.34-1.51 2.77-1.51 2.97 0 3.52 1.96 3.52 4.5v5.13h-2.94v-4.55c0-1.1-.02-2.5-1.54-2.5-1.55 0-1.77 1.2-1.77 2.42v4.63H10Z"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5m-5 0a8 8 0 0 0 14 4M20 11A8 8 0 0 0 6 7"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM13 2v6h6M8.5 12h7m-7 4h7"/></symbol>
+</defs></svg>
+<a class="skip" href="#work">Skip to projects</a>
+<header><div class="wrap bar"><a class="brand" href="#top"><img alt="" src="mark.svg" width="41" height="33">oscartiz</a>
+<nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="https://github.com/oscartiz" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#git"/></svg><span>GitHub</span></a><a href="https://www.linkedin.com/in/oscartiznado/" aria-label="LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#linkedin"/></svg><span>LinkedIn</span></a></nav>
+</div></header>
+<main>
+<div class="hero"><div class="wrap lead">
+<section class="intro" aria-labelledby="name">
+<h1 id="name">Oscar <br>Tiznado<span>.</span></h1>
+<p>I’m a physics graduate building tools to study particle collisions and verify how machine learning models work.</p>
+<div class="actions"><a class="primary" href="#work">Selected work</a>
+<a class="secondary" href="https://github.com/oscartiz/tesis/blob/main/Tesis_Altas_Energias_Tiznado_Moya.pdf" hreflang="es"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#doc"/></svg>Read thesis</a></div>
+</section>
+<figure>
+<canvas id="event" width="920" height="720" aria-label="Illustration of particle tracks crossing concentric detector layers. Drag to rotate or use the left and right arrow keys." tabindex="0"></canvas>
+<figcaption><span>Simulated collision</span><button id="rerun" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#refresh"/></svg>New event</button></figcaption>
+</figure>
+</div></div>
+<section class="wrap work" id="work" aria-labelledby="selected">
+<div class="heading"><h2 id="selected">Selected work</h2>
+<div class="topics" role="group" aria-label="Filter selected work">
+<button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="physics" aria-pressed="false">Physics</button><button type="button" data-filter="verification" aria-pressed="false">Verification</button><button type="button" data-filter="systems" aria-pressed="false">Systems</button>
+</div></div>
+<div class="grid">
+<article data-topic="physics" id="tesis">
+ <div class="diagram"><canvas data-art="0" aria-hidden="true"></canvas></div>
+ <div class="details">
+ <div class="meta">Python · Keras</div>
+ <h3>Quark and gluon jets</h3>
+ <p>I trained a neural network to tell quark and gluon jets apart using simulated 13 TeV collisions from CMS Open Data.</p>
+ <div class="links"><a href="https://github.com/oscartiz/tesis/blob/main/Tesis_Altas_Energias_Tiznado_Moya.pdf" hreflang="es">Read thesis</a><a class="code" href="https://github.com/oscartiz/tesis" aria-label="Source code for Quark and gluon jets"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#git"/></svg> Code</a></div>
+ </div>
+</article>
+<article data-topic="verification" id="verifiable-llm">
+ <div class="diagram"><canvas data-art="1" aria-hidden="true"></canvas></div>
+ <div class="details">
+ <div class="meta">Rust · Candle</div>
+ <h3>Verifiable LLM</h3>
+ <p>Record a local model run, replay selected steps and prove which token had the highest score without revealing the scores.</p>
+ <div class="links"><a href="https://github.com/oscartiz/verifiable-llm/blob/main/BENCHMARKS.md" >Benchmarks</a><a class="code" href="https://github.com/oscartiz/verifiable-llm" aria-label="Source code for Verifiable LLM"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#git"/></svg> Code</a></div>
+ </div>
+</article>
+<article data-topic="systems" id="quantis">
+ <div class="diagram"><canvas data-art="2" aria-hidden="true"></canvas></div>
+ <div class="details">
+ <div class="meta">Rust · Python</div>
+ <h3>Quantis</h3>
+ <p>Historical tests and paper trades share one order matching engine, so I can measure how data and latency change the results.</p>
+ <div class="links"><a href="https://github.com/oscartiz/quantis/blob/main/docs/architecture.md" >Architecture</a><a class="code" href="https://github.com/oscartiz/quantis" aria-label="Source code for Quantis"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#git"/></svg> Code</a></div>
+ </div>
+</article>
+<article data-topic="physics" id="quantum-physics">
+ <div class="diagram"><canvas data-art="3" aria-hidden="true"></canvas></div>
+ <div class="details">
+ <div class="meta">Rust · nalgebra</div>
+ <h3>Quantum tunneling</h3>
+ <p>Watch a wave packet split at a barrier. A numerical solver tracks the part that reflects and the part that passes through.</p>
+ <div class="links"><a href="https://github.com/oscartiz/quantum-physics/blob/main/tunneling.gif" >Watch simulation</a><a class="code" href="https://github.com/oscartiz/quantum-physics" aria-label="Source code for Quantum tunneling"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#git"/></svg> Code</a></div>
+ </div>
+</article>
+<article data-topic="verification" id="freivalds-pol">
+ <div class="diagram"><canvas data-art="4" aria-hidden="true"></canvas></div>
+ <div class="details">
+ <div class="meta">Python · NumPy</div>
+ <h3>Checking model training</h3>
+ <p>Can one machine check another’s training work cheaply? I tested randomized checks on the matrix products inside a transformer.</p>
+ <div class="links"><a href="https://github.com/oscartiz/freivalds-pol/blob/main/REPORT.md" >Research report</a><a class="code" href="https://github.com/oscartiz/freivalds-pol" aria-label="Source code for Checking model training"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#git"/></svg> Code</a></div>
+ </div>
+</article>
+<article data-topic="systems" id="wrenchmark">
+ <div class="diagram"><canvas data-art="5" aria-hidden="true"></canvas></div>
+ <div class="details">
+ <div class="meta">Python · Ollama</div>
+ <h3>Wrenchmark</h3>
+ <p>A benchmark with 22 tasks for local models. It tests when to call a tool, how to chain calls and when to answer directly.</p>
+ <div class="links"><a href="https://github.com/oscartiz/wrenchmark/blob/main/benchmarks/2026-06-09-apple-m4/REPORT.md" >See results</a><a class="code" href="https://github.com/oscartiz/wrenchmark" aria-label="Source code for Wrenchmark"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#git"/></svg> Code</a></div>
+ </div>
+</article>
+</div><span role="status" class="sr" id="count"></span>
+</section>
+<section class="wrap about" id="about" aria-labelledby="about-title"><h2 id="about-title">About me</h2>
+<div><p>For my physics thesis, I trained a classifier on data from the CMS experiment at CERN. I wanted to know what a jet’s shape could tell me about the particle that produced it.</p>
+<p>These days I’m interested in another question. How much of a model’s work can we check without running it all over again? I build experiments in Python and Rust to find out.</p>
+<div class="social"><a href="https://www.linkedin.com/in/oscartiznado/"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#linkedin"/></svg>Connect on LinkedIn</a><a href="https://github.com/oscartiz"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#git"/></svg>GitHub</a></div></div></section>
+</main>
+<footer><div class="wrap"><span>© Oscar Tiznado</span><a href="#top">Back to top</a></div></footer>
+</body></html>
