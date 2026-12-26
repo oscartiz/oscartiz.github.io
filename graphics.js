@@ -24,12 +24,15 @@ function glow(c,x,y,r,rgb,a){
 const range=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
 const point=(a,r)=>[r*cos(a),r*sin(a)];
 const origin=document.querySelector('#event');
-let eventNo=117,rotation=0,drag=null,queued=false;
-// Illustrative transverse event display. Tracks follow arcs in a uniform field.
-function collision(canvas=origin){
- const set=context(canvas);if(!set)return;
- const {c,w,h}=set,r=rng(eventNo),R=min(w*.423,h*.438);
- c.save();c.translate(w*.50,h*.47);c.scale(R/260,R/260);
+// Compute each event once. The detector stays still while the tracks develop.
+let eventNo=117,rotation=0,drag=null;
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const impact=360, duration=impact+1350;
+const clamp=x=>max(0,min(1,x));
+const scene=document.createElement('canvas');
+let view, event, frame=0, startTime=null, playing=false;
+
+function drawDetector(c,r,angle){
  c.globalCompositeOperation='lighter';
  glow(c,0,0,273,'37,52,152',.33);
  const stroke=(ps,tone,line)=>path(c,ps,tone,line);
@@ -38,7 +41,7 @@ function collision(canvas=origin){
   let x=(r()-.5)*840,y=(r()-.5)*550;
   dot(c,x,y,.1+.7*r(),'rgba(151,167,250,'+r()*.45+')')
  }
- c.rotate(rotation);
+ c.rotate(angle);
  for(let n=0;n<24;n++)stroke([point(n*TAU/24,40),point(n*TAU/24,315)],'#616eaf39',.55)
  for(const rad of [20,31,38,54,81,89,106,122,139,147,154,191,198,205,216,224,250,264,280]){
   ring(rad,192,0,rad>230?'#6c85f027':'#747bc05e',rad===198?1.3:.64)
@@ -65,6 +68,11 @@ function collision(canvas=origin){
   const [x,y]=point(r()*TAU,band+r()*4-2);
   c.fillStyle=r()>.71?'#a7b7ffad':'#5c6cf16b';c.fillRect(x,y,1+1.6*r(),1.8)
  }
+}
+
+// Illustrative transverse event display. Tracks follow arcs in a uniform field.
+function calculateEvent(r){
+ const tracks=[],timing=rng(eventNo+29);
  const axis=-.53+(r()-.5)*.22;
  for(let i=0;i<236;i++){
   const jet=i<125,side=i%2===0,energy=i%19===0;
@@ -73,37 +81,118 @@ function collision(canvas=origin){
   const len=jet?145+r()*95:32+220*r();
   const points=range(46,j=>{let s=j*len/45,b=curvature*s/240;return point(a+b,s*(b===0?1:sin(b)/b))});
   const col=jet?(side?'120,173,255':'155,139,255'):i%7===0?'251,151,81':i%3===0?'49,161,238':'105,118,255';
-  stroke(points,'rgba('+col+','+(jet?.19+r()*.37:.14+r()*.58)+')',energy?1.5:.22+r()*.66);
+  const alpha=jet?.19+r()*.37:.14+r()*.58, width=energy?1.5:.22+r()*.66;
+  const hits=[];
   if(i%3===0||jet){
-   for(let k=0;k<3;k++){
-    const [x,y]=points[10+floor(r()*36)];
-    dot(c,x,y,.55+r()*.83,'rgba('+col+',.86)')
-   }
+   for(let k=0;k<3;k++)hits.push({index:10+floor(r()*36),radius:.55+r()*.83})
   }
+  let deposit=null;
   if(jet||energy){
-   let [x,y]=points[45],phi=Math.atan2(y,x),d=Math.hypot(x,y);
-   let base=d>190?199:158,bar=jet?7+pow(r(),3)*98:10+70*r();
-   stroke([point(phi,base),point(phi,base+bar)],'rgba('+col+',.7)',1+r()*3);
-   stroke([point(phi,base),point(phi,base+bar)],'rgba('+col+',.11)',8);
-   if(bar>48){let [bx,by]=point(phi,base+bar);dot(c,bx,by,1.3,'#d8e2ff')}
+   const [x,y]=points[45],phi=Math.atan2(y,x),base=Math.hypot(x,y)>190?199:158;
+   deposit={phi,base,bar:jet?7+pow(r(),3)*98:10+70*r(),width:1+r()*3}
+  }
+  const speed=jet ? .29+.10*timing() : .225+.16*timing();
+  tracks.push({points,col,alpha,width,hits,deposit,time:len/speed})
+ }
+ const curls=range(14,i=>{
+  const a=r()*TAU,d=16+38*r();
+  return {center:point(a,d),radius:d,from:a+Math.PI,span:2+r()*4,color:i%4?'#8bc8fa9c':'#ffad799f'}
+ });
+ return {tracks,curls}
+}
+
+// A pair of short light trails leads into the interaction point.
+function approach(c,progress){
+ const distance=240*(1-progress);
+ for(const sign of [-1,1]){
+  const x=distance*sign,rgb=sign<0?'157,152,255':'114,190,255';
+  const trail=c.createLinearGradient(x,0,x+sign*86,0);
+  trail.addColorStop(0,'rgba('+rgb+',.95)');trail.addColorStop(1,'rgba('+rgb+',0)');
+  path(c,[[x,0],[x+sign*86,0]],trail,2);
+  glow(c,x,0,26,rgb,.83);dot(c,x,0,3.2,'#eaf4ff')
+ }
+}
+
+function scatter(c,elapsed){
+ const pulse=1-clamp(elapsed/390);
+ if(pulse>0)glow(c,0,0,104-50*pulse,'142,158,255',pulse*pulse*.9);
+ for(const {points,col,alpha,width,hits,deposit,time} of event.tracks){
+  const progress=clamp(elapsed/time),pos=progress*45,whole=floor(pos);
+  c.beginPath();c.moveTo(0,0);
+  for(let j=1;j<=whole;j++)c.lineTo(...points[j]);
+  let tip;
+  if(whole<45){
+   const [x,y]=points[whole],[nx,ny]=points[whole+1],f=pos-whole;
+   tip=[x+(nx-x)*f,y+(ny-y)*f];c.lineTo(...tip)
+  }
+  c.strokeStyle='rgba('+col+','+alpha+')';c.lineWidth=width;c.stroke();
+  if(tip)dot(c,...tip,1.2,'rgba('+col+',.83)')
+  for(const hit of hits){
+   if(hit.index<=pos)dot(c,...points[hit.index],hit.radius,'rgba('+col+',.86)')
+  }
+  if(deposit&&elapsed>=max(time,deposit.base/.39)){
+   const {phi,base,bar,width}=deposit;
+   const f=1-(1-clamp((elapsed-max(time,base/.39))/216))**3;
+   const ends=[point(phi,base),point(phi,base+bar*f)];
+   path(c,ends,'rgba('+col+',.7)',width);
+   path(c,ends,'rgba('+col+',.11)',8);
+   if(bar>48)dot(c,...ends[1],1.3,'#d8e2ff')
   }
  }
- for(let i=0;i<14;i++){
-  let a=r()*TAU,d=16+38*r();c.beginPath();c.arc(...point(a,d),d,a+Math.PI,a+Math.PI+2+r()*4);
-  c.lineWidth=.68;c.strokeStyle=i%4?'#8bc8fa9c':'#ffad799f';c.stroke()
+ for(const {center,radius,from,span,color} of event.curls){
+  c.beginPath();c.arc(...center,radius,from,from+span*clamp(elapsed/(radius*span*3)));
+  c.lineWidth=.68;c.strokeStyle=color;c.stroke()
  }
- glow(c,0,0,38,'100,128,255',.9);glow(c,0,0,14,'230,242,255',1);
- c.restore()
+ glow(c,0,0,38,'100,128,255',.9);glow(c,0,0,14,'230,242,255',1)
 }
-function request(){if(!queued){queued=true;requestAnimationFrame(()=>{collision();queued=false})}}
+
+// Cache the background at the display resolution, including the detector angle.
+function prepare(){
+ const set=context(origin);if(!set)return;
+ const {w,h}=set;
+ const scale=min(w*.423,h*.438)/260;
+ scene.width=origin.width;scene.height=origin.height;
+ const layer=scene.getContext('2d'),r=rng(eventNo);
+ layer.setTransform(set.c.getTransform());
+ layer.translate(w*.50,h*.47);layer.scale(scale,scale);
+ drawDetector(layer,r,rotation);
+ if(!event)event=calculateEvent(r);
+ view={c:set.c,transform:layer.getTransform()}
+}
+
+function draw(now){
+ frame=0;
+ if(!view)prepare();
+ if(!view)return;
+ if(startTime===null)startTime=now;
+ const t=playing?min(duration,now-startTime):duration;
+ const {c,transform}=view;
+ c.resetTransform();
+ c.clearRect(0,0,origin.width,origin.height);
+ c.drawImage(scene,0,0);
+ c.save();c.setTransform(transform);c.globalCompositeOperation='lighter';
+ if(t<impact)approach(c,t/impact);
+ else scatter(c,t-impact);
+ c.restore();
+ if(t<duration)request();else playing=false
+}
+function request(){if(!frame)frame=requestAnimationFrame(draw)}
+function refresh(){view=null;request()}
+function play(){
+ event=null;startTime=null;playing=!motion.matches;
+ refresh()
+}
 if(origin){
  origin.addEventListener('pointerdown',e=>{if(e.button===0){origin.setPointerCapture(e.pointerId);drag=[e.clientX,rotation]}});
- origin.addEventListener('pointermove',e=>{if(drag){rotation=drag[1]+(e.clientX-drag[0])*.009;request()}});
+ origin.addEventListener('pointermove',e=>{if(drag){rotation=drag[1]+(e.clientX-drag[0])*.009;refresh()}});
  origin.addEventListener('lostpointercapture',()=>drag=null);
- origin.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home'].includes(e.key)){e.preventDefault();rotation=e.key==='Home'?0:rotation+(e.key==='ArrowLeft'?-.12:.12);request()}});
+ origin.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home'].includes(e.key)){e.preventDefault();rotation=e.key==='Home'?0:rotation+(e.key==='ArrowLeft'?-.12:.12);refresh()}});
  const btn=document.querySelector('#rerun');
- if(btn)btn.onclick=()=>{eventNo+=4273;rotation=(rotation+.72)%TAU;request()};
- new ResizeObserver(request).observe(origin);request()
+ if(btn)btn.onclick=()=>{eventNo+=4273;rotation=(rotation+.72)%TAU;play()};
+ motion.addEventListener('change',()=>{if(motion.matches&&playing){playing=false;request()}});
+ new ResizeObserver(refresh).observe(origin);
+ // Static exports reuse the finished illustration without the event controls.
+ if(btn)play();else refresh()
 }
 function diagram(canvas){
  const set=context(canvas);if(!set)return;
